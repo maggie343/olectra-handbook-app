@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Olectra Handbook Companion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f9f6;--card:#fff;--tx:#17301f;--mut:#5d7365;--pri:#1b8a4b;--pri2:#e3f4ea;--bd:#d8e4dc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a13;--card:#17251c;--tx:#e6f1ea;--mut:#9bb3a4;--pri:#46c27a;--pri2:#1d3a29;--bd:#2a4234}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--pri);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;font-size:12px;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:20px;cursor:pointer;white-space:nowrap;font:inherit;font-size:13px}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:15px}.tag{font-size:11px;background:var(--pri2);color:var(--pri);padding:2px 8px;border-radius:10px;margin-left:6px}
+.mut{color:var(--mut);font-size:13px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}.big{font-size:26px;font-weight:700;color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--pri2);border-radius:10px;padding:10px;text-align:center}.stat span{display:block;font-size:12px;color:var(--mut)}
+a{color:var(--pri)}.btn{background:var(--pri);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font:inherit}
+.hl{background:#ffe87a;color:#000;border-radius:3px}
+</style>
+</head>
+<body>
+<header><h1>Olectra Employee Handbook</h1><p>Companion app · Version 1.0 · Together for a greener tomorrow</p></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+
+<script>
+/* ---------- DATA (from the handbook) ---------- */
+const FACTS=[
+["2","Our values","Six pillars: Purpose Driven, Customer Centricity, Execution Excellence, Accessible Innovation, Digital Transformation, People Empowerment."],
+["4","Onboarding","Day 1: welcome, joining kit, HR and IT briefings, facilities tour, team-buddy lunch. HR and manager check in after about two weeks."],
+["5","Probation","Typically 3 to 6 months, as stated in your appointment letter. Confirmed after review and a confirmation letter."],
+["6","Working hours","8:30 am to 6:00 pm, 5 days a week. 30 min lunch and 10 min tea break. Mark attendance by biometric or the HRMS app. Overtime needs prior manager approval."],
+["7","Leave types","CL 8 days/yr, SL 10 days/yr, EL 18 days/yr (1.5 per month), Paternity 10 days, Marriage 10 to 15 days, Compassionate 5 to 7 days, LWP up to 30 days."],
+["7","Applying for leave","Apply in HRMS at least 7 days ahead for planned leave. Emergencies: inform manager within 24 hours. Managers respond within 4 working hours."],
+["7","Leave encashment","EL above 90 days carry-forward is encashed. All unused EL is encashed at separation. CL, SL and Comp Off are never encashed."],
+["7","Comp Off","Must be used within 45 days of accrual or it lapses. Never encashable."],
+["7","Notice period leave","Allowed only in exceptional or emergency cases, up to 20% of the notice period."],
+["8","Salary and payslip","Paid on or before the 5th of each month. Payslip PDF password is your date of birth in DDMMYYYY."],
+["8","Medical insurance","Oriental Insurance with Medi Assist TPA. Family floater of ₹6,00,000 (you, spouse, 2 children, 2 parents or parents-in-law). Policy period 23 Sep 2026 to 22 Sep 2027."],
+["8","Maternity cover","₹75,000 for normal and C-section delivery, 9-month waiting period waived, for 2 living births."],
+["8","Claims","Cashless: show e-card and ID, intimate TPA 48 hours before planned admission or within 24 hours of emergency. Reimbursement: submit documents within 15 days of discharge."],
+["8","New dependents","Tell HR within 30 days of marriage or birth. Newborn is covered for 90 days unless added by paying pro-rata premium."],
+["9","Official travel","HoD approval is mandatory. Plan at least 3 days ahead. Flights are booked via the Travel Desk. Tour advance up to ₹10,000, settle within 6 working days."],
+["9","Personal vehicle","₹12 per km for a 4-wheeler and ₹8 per km for a 2-wheeler. Cash bills only up to ₹500 per day."],
+["10","Relocation","Relocation allowance of one month's basic salary (internal transfer), up to 14 days temporary stay, brokerage up to 1 month rent. Claim within 2 months; never after 12 months."],
+["11","Code of conduct","Be professional and honest, protect company data, disclose conflicts of interest, never report to work under the influence of alcohol or drugs."],
+["12","Passwords and IT","Passwords: 8+ characters with letters, numbers and symbols. No P2P, no public Wi-Fi without VPN. Report phishing to it.support@olectra.com."],
+["14","POSH and harassment","Complaints go to the Internal Complaints Committee within 3 months of the last incident. Inquiry completes within 90 days. No retaliation."],
+["15","Health and safety","Report accidents, unsafe conditions and near misses immediately. Wear PPE on the shop floor. Wear your ID card at all times."],
+["18","Recognition","Weekly manager thank-you note and a Monthly Employee Excellence Award."],
+["19","Grievances","Step 1: your manager. Step 2: HR. Step 3: senior management or grievance committee."],
+["22","Gifts and bribery","Token gifts only, openly given. Anything above token needs prior written HoD approval and HR notification. No facilitation payments or kickbacks."],
+["22","Whistle blower","Report to your supervisor, or the Audit Committee Chairperson if the supervisor is involved. Retaliation is prohibited. Records kept at least 7 years."],
+["23","Insider trading","Trading window closes at each quarter end and reopens 48 hours after results. Pre-clearance for trades of 50,000 shares or ₹10,00,000 (whichever is less). No contra trades within 6 months."],
+["24","Separation","Written resignation, handover, IT clearance, settle advances, exit interview, full and final settlement, then relieving letter and experience certificate."],
+["26","AI tools","Use only approved AI tools. Never enter confidential, customer, employee or price-sensitive data into unapproved tools. Always verify AI output."]
+];
+const LEAVE=[["Casual Leave (CL)",8,"No carry forward, not encashable. Half-days allowed."],["Sick Leave (SL)",10,"Medical certificate if more than 3 consecutive days. Carry forward up to 35 days at company discretion."],["Earned Leave (EL)",18,"Accrues 1.5 days/month from joining. Carry forward up to 90 days. Encashable."]];
+const HOL=[["Bhogi","2026-01-14"],["Makara Sankranthi","2026-01-15"],["Republic Day","2026-01-26"],["Ugadi","2026-03-19"],["Independence Day","2026-08-15"],["Ganesh Chaturthi","2026-09-14"],["Gandhi Jayanthi","2026-10-02"],["Vijaya Dasami","2026-10-20"]];
+const TRAVEL=[
+["I","Office Boy, Helper, Driver, Operator, Technician, Electrician, Foreman",[2200,1800,1500],[700,600,500],"Train/Bus: 3 AC or AC Sleeper"],
+["II","Executive Assistant, Sr. Executive, Executive, Engineer, Jr. Engineer, Intern, GET",[3200,2800,2500],[800,700,600],"Train/Bus: 3 AC or AC Sleeper"],
+["III","Asst. Manager, Dy. Manager, Asst. Company Secretary",[4500,3500,3000],[900,800,700],"Train/Bus: 2 AC or AC Sleeper"],
+["IV","Manager, Sr. Manager, Sr. Officer, AGM, DGM",[5500,4500,4000],[1000,900,800],"Air (Economy), Train 2 AC or Bus"],
+["V","Company Secretary, GM, Sr. GM, CGM, AVP, Consultant",[7500,6500,5500],[1200,1000,900],"Air (Economy), Train 2 AC or Bus"],
+["VI","VP, Sr. VP, President, CXO, Sr. Consultant",[8500,7500,7000],[1500,1200,1000],"Air (Economy), Train First AC. Company cab"],
+["VII","Managing Director, Chairman & MD",null,null,"Actuals. Company cab"]];
+const BUS=[[1,"IDPL Signal",48,"VRS Logistics, TG 08 U 4977","07:00"],[2,"HO",76,"Olectra X2 TG 08 V 8539; Olectra CX2 TG 08 X 1867","07:15 / 07:00"],[3,"Miyapur Metro Station",44,"VRS Logistics, TG 07 T 1919","07:20"],[4,"Raidurg Metro Station",34,"VRS Logistics, TS 07 UN 5522","07:40"],[5,"Cherlapally (Chakripuram)",43,"Sree Srinivasa Travels, TG 08 V 9148","07:00"],[6,"Jadcherala",21,"VRS Logistics, TG 07 T 2020","07:00"],[7,"Shadnagar",60,"VRS Logistics, TS 07 UM 8000 and TS 08 T 1717","08:00"]];
+const CONTACTS=[
+["HR Head","Mr. Suhas Athma, VP – HR","",""],
+["Payroll, transfers, salary advance, leaves","Mrs. Durga Devi, Asst. Manager – HR","durga.devi@olectra.com","7993405666"],
+["GMC, GPA, ESI, EPF, ESS Portal, GTLI","Mr. Sunil Paidi, Sr. Executive – HR","sunil.p@olectra.com","9059950131"],
+["Admin / Travel Desk","Mr. K. Rajashekhar, Sr. Manager – Admin","rajasekhar.kasinadhuni@olectra.com","9100038653"],
+["IT support (CUG SIM, laptop, email)","Mr. P. Venkat, Sr. Manager – IT","venkat.p@olectra.com","07093442318"],
+["Phishing and spam","IT Security","it.support@olectra.com",""],
+["POSH ICC Presiding Officer","Ms. Rama Seshamma Ivaturi","ramaseshamma.ivaturi@olectra.com","9866325676"],
+["ICC Member","Kasturi Prasanna Kumar","prasanna.k@olectra.com","7416447666"],
+["ICC Member","Aditi Mahajan","aditi.mahajan@olectra.in","8966014432"],
+["ICC Member","Nidhi Joshi","nidhi.joshi@olectra.com","9999017755"],
+["ICC Member","Vinayaka Ramakrishna Ponnad","ramakrishna.pv@olectra.com","7702726767"],
+["ICC Member (Welfare Officer)","Priyanka Ratnakaram","priya.r@olectra.in","7075927744"],
+["Compliance Officer (insider trading)","Mr. P. Hanuman Prasad","",""],
+["Medi Assist TPA, level 1","Srikanth Sharma","srikanth.sharma@mediassist.in","9632805557"],
+["Medi Assist TPA, level 2","Srikanth O","srikanth.o@mediassist.in","9035674465"],
+["Medi Assist TPA, level 3","Shaik Razzak","shaik.razzak@mediassist.in","8897427865"]];
+
+/* ---------- HELPERS ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- VIEWS ---------- */
+const V={};
+V.search=()=>{
+  $("#view").innerHTML=`<label>Search the handbook</label><input id="q" placeholder="Try: leave, insurance, gift, passwords…" autofocus><div id="res"></div>`;
+  const run=()=>{const q=$("#q").value.trim().toLowerCase();
+    const list=FACTS.filter(f=>!q||(f[1]+" "+f[2]).toLowerCase().includes(q));
+    const hl=t=>q?esc(t).replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),'<span class="hl">$1</span>'):esc(t);
+    $("#res").innerHTML=list.map(f=>`<div class="card"><h3>${hl(f[1])}<span class="tag">Section ${f[0]}</span></h3><div>${hl(f[2])}</div></div>`).join("")||'<p class="mut">No match. Try another word.</p>';};
+  $("#q").oninput=run;run();
+};
+V.leave=()=>{
+  const s=store.get("leave",{join:"",used:{}});
+  $("#view").innerHTML=`<div class="card"><h3>Leave balance calculator</h3><p class="mut">Leave year runs 1 Jan to 31 Dec. Enter days you have taken this year (saved on this device only).</p>
+  <label>Date of joining (affects Earned Leave accrual in your first year)</label><input type="date" id="join" value="${s.join}">
+  ${LEAVE.map((l,i)=>`<label>${l[0]} used</label><input type="number" min="0" step="0.5" id="u${i}" value="${s.used[i]||0}">`).join("")}</div>
+  <div id="out"></div>`;
+  const calc=()=>{
+    const join=$("#join").value,used=LEAVE.map((_,i)=>+$("#u"+i).value||0);
+    store.set("leave",{join,used:Object.assign({},used)});
+    const now=new Date(),y=now.getFullYear();let months=now.getMonth()+1;
+    if(join){const j=new Date(join);if(j.getFullYear()===y)months=Math.max(0,now.getMonth()-j.getMonth()+1);else if(j.getFullYear()>y)months=0;}
+    const accr=Math.min(18,months*1.5);
+    const ent=[8,10,accr];
+    $("#out").innerHTML=`<div class="grid">${LEAVE.map((l,i)=>`<div class="stat"><span>${l[0]}</span><div class="big">${(ent[i]-used[i]).toFixed(1)}</div><span>of ${ent[i]} ${i==2?"accrued so far":"days"}</span></div>`).join("")}</div>
+    <div class="card" style="margin-top:12px">${LEAVE.map(l=>`<p><b>${l[0]}:</b> ${l[2]}</p>`).join("")}<p class="mut">Indicative only. HRMS is the source of truth; the detailed Leave Policy prevails.</p></div>`;};
+  document.querySelectorAll("#view input").forEach(e=>e.oninput=calc);calc();
+};
+V.travel=()=>{
+  $("#view").innerHTML=`<div class="card"><h3>Travel entitlement finder</h3><label>Your category</label>
+  <select id="cat">${TRAVEL.map((t,i)=>`<option value="${i}">Category ${t[0]}: ${esc(t[1].slice(0,45))}…</option>`).join("")}</select>
+  <label>City tier</label><select id="tier"><option value="0">Tier 1 (Delhi, Mumbai, Chennai, Bangalore, Hyderabad, Kolkata, Goa, Gurgaon, Ahmedabad, Pune, Noida)</option><option value="1">Tier 2</option><option value="2">Tier 3 (all other cities)</option></select>
+  <label>Number of days</label><input type="number" id="days" value="3" min="1"></div><div id="out"></div>`;
+  const calc=()=>{const t=TRAVEL[+$("#cat").value],ti=+$("#tier").value,d=Math.max(1,+$("#days").value||1);
+    const nights=Math.max(0,d-1);
+    $("#out").innerHTML=t[2]?`<div class="grid"><div class="stat"><span>Lodging / night</span><div class="big">${inr(t[2][ti])}</div></div><div class="stat"><span>Boarding / day</span><div class="big">${inr(t[3][ti])}</div></div><div class="stat"><span>Est. cap for ${d} days</span><div class="big">${inr(t[2][ti]*nights+t[3][ti]*d)}</div></div></div>
+    <div class="card" style="margin-top:12px"><b>Travel mode:</b> ${t[4]}<p class="mut">Limits exclude GST and taxes. Own stay with friends/relatives: 50% of entitled amount if you inform the Travel Desk within 24 hours.</p></div>`
+    :`<div class="card"><b>${t[4]}</b></div>`;};
+  document.querySelectorAll("#view select,#view input").forEach(e=>e.oninput=calc);calc();
+};
+V.transport=()=>{
+  $("#view").innerHTML=`<div class="card scroll"><h3>Employee bus routes</h3><table><tr><th>#</th><th>Boarding point</th><th>Staff</th><th>Bus</th><th>Time</th></tr>${BUS.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]}</td><td>${b[4]}</td></tr>`).join("")}</table></div>
+  <div class="card scroll"><h3>Holidays 2026 (AP and Telangana)</h3><table>${HOL.map(h=>{const d=new Date(h[1]+"T00:00:00");const past=d<new Date(new Date().toDateString());return `<tr style="${past?"opacity:.5":""}"><td>${h[0]}</td><td>${d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</td></tr>`}).join("")}</table><p class="mut">Deepavali (Sunday, 8 November 2026) falls on a Sunday.</p></div>`;
+};
+V.contacts=()=>{
+  $("#view").innerHTML=`<input id="q" placeholder="Filter contacts (HR, IT, insurance…)"><div id="res"></div>`;
+  const run=()=>{const q=$("#q").value.toLowerCase();
+    $("#res").innerHTML=CONTACTS.filter(c=>c.join(" ").toLowerCase().includes(q)).map(c=>`<div class="card"><h3>${esc(c[0])}</h3><div>${esc(c[1])}</div><div class="mut">${c[2]?`<a href="mailto:${c[2]}">${c[2]}</a>`:""} ${c[3]?` · <a href="tel:${c[3].replace(/\s/g,"")}">${c[3]}</a>`:""}${!c[2]&&!c[3]?"Contact details to be added by HR":""}</div></div>`).join("");};
+  $("#q").oninput=run;run();
+};
+V.ack=()=>{
+  const a=store.get("ack",{});
+  $("#view").innerHTML=`<div class="card"><h3>Acknowledgement of receipt</h3><p class="mut">I acknowledge that I have received the Olectra Greentech Limited Employee Handbook, that it is a general guide and not an employment contract, and that I will follow it and any updates. I confirm I have gone through the Code of Business Conduct and the Anti-bribery and Anti-corruption Policy.</p>
+  <label>Employee name</label><input id="n" value="${esc(a.n||"")}"><label>Employee ID</label><input id="e" value="${esc(a.e||"")}"><label>Designation / Department</label><input id="d" value="${esc(a.d||"")}">
+  <label><input type="checkbox" id="c" style="width:auto" ${a.c?"checked":""}> I have read and agree</label><br><br><button class="btn" id="s">Save acknowledgement</button><p id="m" class="mut">${a.t?"Saved on "+a.t:""}</p></div>`;
+  $("#s").onclick=()=>{if(!$("#n").value||!$("#e").value||!$("#c").checked){$("#m").textContent="Please fill name, ID and tick the box.";return}
+    const t=new Date().toLocaleString("en-IN");store.set("ack",{n:$("#n").value,e:$("#e").value,d:$("#d").value,c:true,t});$("#m").textContent="Saved on "+t+" (this device only; submit to HR as per process).";};
+};
+
+/* ---------- ROUTER ---------- */
+const TABS=[["search","Search"],["leave","Leave"],["travel","Travel"],["transport","Bus & Holidays"],["contacts","Contacts"],["ack","Acknowledge"]];
+function go(k){if(!V[k])k="search";history.replaceState(null,"","#"+k);
+  $("#nav").innerHTML=TABS.map(t=>`<button class="${t[0]==k?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");V[k]();}
+go(location.hash.slice(1)||"search");
+</script>
+</body>
+</html>
